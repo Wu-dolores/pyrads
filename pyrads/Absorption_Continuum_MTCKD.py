@@ -122,8 +122,12 @@ def get_coefficients(p,T,pathlength,vmr_h2o,exe_file=None,clean_files=True):
         exe_file = mtckd_exe_default
 
     #
+    # Create a unique tmp dir using PID and random number to avoid collisions in multiprocessing
+    pid = os.getpid()
     stamp = time.time()
-    tmp_dir = "./tmp_mtckd_%.5f" % stamp   # create a unique tmp dir
+    rnd = numpy.random.randint(0, 1e9)
+    tmp_dir = "./tmp_mtckd_%d_%.5f_%d" % (pid, stamp, rnd)
+    
     os.mkdir( tmp_dir )
     os.chdir( tmp_dir )
     #print "current working directory: ",os.getcwd()
@@ -138,6 +142,10 @@ def get_coefficients(p,T,pathlength,vmr_h2o,exe_file=None,clean_files=True):
     if clean_files:
         os.remove( tmp_dir + '/INPUT')       # clean up tmp files
         os.remove( tmp_dir + '/WATER.COEF')
+        try:
+            os.rmdir(tmp_dir)
+        except OSError:
+            pass # Directory might not be empty or other error
         os.remove( tmp_dir + '/CNTNM.OPTDPT')
         os.rmdir( tmp_dir )
 
